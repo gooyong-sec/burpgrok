@@ -1,0 +1,17 @@
+POST /api/v2/orders/10452/refund HTTP/1.1
+Host: shop.example.test
+User-Agent: Mozilla/5.0
+Accept: application/json
+Content-Type: application/json
+Cookie: SESSIONID=8f3c2a91d7e64b0c9a1f; theme=dark; ab_test=b
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEwMjMiLCJyb2xlIjoiY3VzdG9tZXIifQ.ZmFrZXNpZ25hdHVyZWZha2U
+X-CSRF-Token: 4b1d9e0c7a2f
+Content-Length: 86
+
+{"order_id": 10452, "user_id": 1023, "amount": 59000, "reason": "damaged", "role": "customer"}
+===
+HTTP/1.1 200 OK
+Content-Type: application/json
+Set-Cookie: SESSIONID=8f3c2a91d7e64b0c9a1f; Path=/; HttpOnly; SameSite=Lax
+
+{"status": "refund_requested", "order_id": 10452, "refund_id": "RF-77821", "owner": 1023}

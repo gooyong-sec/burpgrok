@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [
+<!ELEMENT items (item*)>
+<!ATTLIST items burpVersion CDATA "">
+<!ATTLIST items exportTime CDATA "">
+<!ELEMENT item (time, url, host, port, protocol, method, path, extension, request, status, responselength, mimetype, response, comment)>
+]>
+<items burpVersion="2026.1" exportTime="Sat Dec 13 10:00:00 KST 2026">
+  <item>
+    <time>Sat Dec 13 09:58:12 KST 2026</time>
+    <url><![CDATA[https://shop.example.test/api/v2/login]]></url>
+    <host ip="192.0.2.10">shop.example.test</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[POST]]></method>
+    <path><![CDATA[/api/v2/login]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[UE9TVCAvYXBpL3YyL2xvZ2luIEhUVFAvMS4xDQpIb3N0OiBzaG9wLmV4YW1wbGUudGVzdA0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi94LXd3dy1mb3JtLXVybGVuY29kZWQNCkNvbnRlbnQtTGVuZ3RoOiA0MQ0KDQp1c2VybmFtZT10ZXN0LnVzZXImcGFzc3dvcmQ9U3VtbWVyMjAyNiF4]]></request>
+    <status>302</status>
+    <responselength>96</responselength>
+    <mimetype></mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2Rhc2hib2FyZA0KU2V0LUNvb2tpZTogU0VTU0lPTklEPThmM2MyYTkxZDdlNjRiMGM5YTFmOyBQYXRoPS87IEh0dHBPbmx5DQoNCg==]]></response>
+    <comment>login flow</comment>
+  </item>
+  <item>
+    <time>Sat Dec 13 09:58:40 KST 2026</time>
+    <url><![CDATA[https://shop.example.test/api/v2/users/1023/profile?include=addresses]]></url>
+    <host ip="192.0.2.10">shop.example.test</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/api/v2/users/1023/profile?include=addresses]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9hcGkvdjIvdXNlcnMvMTAyMy9wcm9maWxlP2luY2x1ZGU9YWRkcmVzc2VzIEhUVFAvMS4xDQpIb3N0OiBzaG9wLmV4YW1wbGUudGVzdA0KQ29va2llOiBTRVNTSU9OSUQ9OGYzYzJhOTFkN2U2NGIwYzlhMWYNCkFjY2VwdDogYXBwbGljYXRpb24vanNvbg0KDQo=]]></request>
+    <status>200</status>
+    <responselength>180</responselength>
+    <mimetype>JSON</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24NCg0KeyJpZCI6IDEwMjMsICJuYW1lIjogIlRlc3QgVXNlciIsICJlbWFpbCI6ICJ0ZXN0LnVzZXJAZXhhbXBsZS50ZXN0IiwgInRpZXIiOiAiYmFzaWMiLCAiYWRkcmVzc2VzIjogW3siaWQiOiA1NTEsICJjaXR5IjogIlNlb3VsIn1dfQ==]]></response>
+    <comment></comment>
+  </item>
+</items>
