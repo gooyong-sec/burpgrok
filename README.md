@@ -4,8 +4,9 @@
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**Grok-assisted recon for Burp Suite traffic.** Feed it a request (and response)
-saved from Burp, and it asks [Grok](https://x.ai/api) to map the attack surface:
+**LLM-assisted recon for Burp Suite traffic (Grok or OpenAI).** Feed it a request (and response)
+saved from Burp, and it asks [Grok](https://x.ai/api) or
+[OpenAI](https://developers.openai.com/api) to map the attack surface:
 parameters, authentication and session handling, access-control suspects
 (IDOR/BOLA, mass assignment) and a prioritised list of manual tests to try in
 Repeater. The result is a Markdown report you can drop into your notes.
@@ -20,7 +21,7 @@ first pass of "what is interesting here?", and you stay in charge of testing.
 - **Two input formats.** Raw HTTP text, or Burp's *Save items* XML export
   (base64 or plain), with multi-request flows analysed together.
 - **No runtime dependencies.** Pure Python standard library; talks to the xAI
-  OpenAI-compatible Chat Completions endpoint.
+  or OpenAI Chat Completions endpoint.
 - **`--dry-run`** prints the exact, masked prompt so you can review what would
   be sent before spending a token.
 
@@ -45,8 +46,16 @@ export XAI_API_KEY="..."        # your xAI API key, never commit it
 export GROK_MODEL="grok-4.7"     # optional, this is the default
 ```
 
-The key is read only from the environment. `XAI_BASE_URL` can override the API
-base URL (default `https://api.x.ai/v1`).
+To use OpenAI instead, set its key and pass `--provider openai`:
+
+```bash
+export OPENAI_API_KEY="..."
+export OPENAI_MODEL="gpt-6.2-sol"  # optional, this is the default
+burpgrok examples/sample_request.txt --provider openai
+```
+
+Keys are read only from the environment. `XAI_BASE_URL` / `OPENAI_BASE_URL` can
+override the API base URL.
 
 ## Usage
 
@@ -85,7 +94,8 @@ HTTP/1.1 200 OK
 |---|---|
 | `-f, --format {auto,raw,burp-xml}` | Input format (auto-detected by default) |
 | `-o, --output FILE` | Write the report to a file instead of stdout |
-| `-m, --model NAME` | Grok model (default `$GROK_MODEL` or `grok-4.7`) |
+| `-p, --provider {grok,openai}` | LLM API to use (default `grok`) |
+| `-m, --model NAME` | Model (default `$GROK_MODEL` / `$OPENAI_MODEL`, else `grok-4.7` / `gpt-6.2-sol`) |
 | `-c, --context TEXT` | Extra context for the model (app purpose, roles, scope) |
 | `--no-mask` | Send secrets unmasked (not recommended) |
 | `--no-response` | Leave responses out of the prompt |
@@ -136,13 +146,13 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-Tests cover parsing, masking and the CLI. The Grok API is mocked, so no key is
-needed and CI never calls the real API.
+Tests cover parsing, masking and the CLI. The LLM APIs are mocked, so no key is
+needed and CI never calls a real API.
 
 ## 한국어 요약
 
 burpgrok는 Burp Suite에서 저장한 HTTP 요청·응답(원문 텍스트 또는 *Save items* XML)을
-Grok API에 보내, 파라미터, 인증·세션 흐름, 접근제어(IDOR/BOLA, 매스 어사인먼트) 의심
+Grok 또는 OpenAI API(`--provider openai`)에 보내, 파라미터, 인증·세션 흐름, 접근제어(IDOR/BOLA, 매스 어사인먼트) 의심
 지점, Repeater에서 해 볼 변조 테스트 아이디어를 마크다운 리포트로 정리해 주는 CLI
 도구입니다. 쿠키·Authorization 헤더·토큰·비밀번호 같은 민감값은 기본으로 `[MASKED]`
 처리한 뒤 전송하며, `--dry-run`으로 실제 전송될 내용을 먼저 확인할 수 있습니다.

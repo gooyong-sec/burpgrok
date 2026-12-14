@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from burpgrok.cli import main
-from burpgrok.grok import GrokClient, GrokError
+from burpgrok.llm import LLMClient, LLMError
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 SAMPLE = EXAMPLES / "sample_request.txt"
@@ -25,7 +25,7 @@ class FakeTransport:
 
 
 def make_client(transport, model="grok-test"):
-    return GrokClient(api_key="test-key", model=model, transport=transport)
+    return LLMClient(api_key="test-key", model=model, transport=transport)
 
 
 def test_report_written_and_secrets_masked(tmp_path):
@@ -101,11 +101,33 @@ def test_unexpected_api_response():
     def bad_transport(url, headers, data, timeout):
         return b'{"error": "nope"}'
 
-    with pytest.raises(GrokError):
+    with pytest.raises(LLMError):
         make_client(bad_transport).chat([{"role": "user", "content": "x"}])
 
 
 def test_model_from_env(monkeypatch):
     monkeypatch.setenv("GROK_MODEL", "grok-env-model")
-    client = GrokClient(api_key="k", transport=FakeTransport())
+    client = LLMClient(api_key="k", transport=FakeTransport())
     assert client.model == "grok-env-model"
+
+
+def test_openai_provider_uses_its_own_endpoint_and_key(monkeypatch):
+    monkeypatch.setenv("XAI_API_KEY", "xai-key")
+    monkeypatch.setenv("OPENAI_API_KEY", "openai-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    transport = FakeTransport()
+    LLMClient(provider="openai", transport=transport).chat([{"role": "user", "content": "x"}])
+
+    [call] = transport.calls
+    assert call["url"] == "https://api.openai.com/v1/chat/completions"
+    assert call["headers"]["Authorization"] == "Bearer openai-key"
+    assert call["payload"]["model"] == "gpt-6.2-sol"
+    assert "temperature" not in call["payload"]
+
+
+def test_openai_provider_does_not_fall_back_to_xai_key(monkeypatch, capsys):
+    monkeypatch.setenv("XAI_API_KEY", "xai-key")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert main([str(SAMPLE), "--provider", "openai"]) == 1
+    assert "OPENAI_API_KEY" in capsys.readouterr().err

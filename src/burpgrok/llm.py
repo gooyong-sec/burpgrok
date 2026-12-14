@@ -1,7 +1,7 @@
-"""Minimal client for the xAI (Grok) Chat Completions API.
+"""Minimal Chat Completions client for xAI (Grok) and OpenAI.
 
 Uses only the Python standard library so the tool has no runtime dependencies.
-The API key is read from the ``XAI_API_KEY`` environment variable and is never
+Each provider's API key is read from its own environment variable and is never
 written to disk or logs.
 """
 
@@ -13,16 +13,29 @@ import urllib.error
 import urllib.request
 from typing import Callable, Dict, List, Optional
 
-DEFAULT_BASE_URL = "https://api.x.ai/v1"
-DEFAULT_MODEL = "grok-4.7"
-API_KEY_ENV = "XAI_API_KEY"
+PROVIDERS = {
+    "grok": {
+        "base_url": "https://api.x.ai/v1",
+        "model": "grok-4.7",
+        "env": "XAI",
+        "model_env": "GROK_MODEL",
+        "temperature": 0.2,
+    },
+    "openai": {
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-6.2-sol",
+        "env": "OPENAI",
+        "model_env": "OPENAI_MODEL",
+        "temperature": None,  # reasoning models reject a non-default temperature
+    },
+}
 
 # Signature of the low-level transport: (url, headers, payload_bytes, timeout) -> response bytes.
 Transport = Callable[[str, Dict[str, str], bytes, float], bytes]
 
 
-class GrokError(RuntimeError):
-    """Raised when the Grok API cannot be reached or returns an error."""
+class LLMError(RuntimeError):
+    """Raised when the LLM API cannot be reached or returns an error."""
 
 
 def _urllib_transport(url: str, headers: Dict[str, str], data: bytes, timeout: float) -> bytes:
@@ -32,12 +45,12 @@ def _urllib_transport(url: str, headers: Dict[str, str], data: bytes, timeout: f
             return resp.read()
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:500]
-        raise GrokError(f"Grok API returned HTTP {exc.code}: {detail}") from exc
+        raise LLMError(f"LLM API returned HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
-        raise GrokError(f"could not reach Grok API: {exc.reason}") from exc
+        raise LLMError(f"could not reach LLM API: {exc.reason}") from exc
 
 
-class GrokClient:
+class LLMClient:
     def __init__(
         self,
         api_key: Optional[str] = None,
@@ -45,24 +58,29 @@ class GrokClient:
         base_url: Optional[str] = None,
         timeout: float = 120.0,
         transport: Optional[Transport] = None,
+        provider: str = "grok",
     ) -> None:
-        self.api_key = api_key if api_key is not None else os.environ.get(API_KEY_ENV)
+        cfg = PROVIDERS[provider]
+        key_env = f"{cfg['env']}_API_KEY"
+        self.api_key = api_key if api_key is not None else os.environ.get(key_env)
         if not self.api_key:
-            raise GrokError(
-                f"no API key: set the {API_KEY_ENV} environment variable "
+            raise LLMError(
+                f"no API key: set the {key_env} environment variable "
                 "(or use --dry-run to preview the prompt without calling the API)"
             )
-        self.model = model or os.environ.get("GROK_MODEL") or DEFAULT_MODEL
-        self.base_url = (base_url or os.environ.get("XAI_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+        self.model = model or os.environ.get(cfg["model_env"]) or cfg["model"]
+        self.base_url = (base_url or os.environ.get(f"{cfg['env']}_BASE_URL") or cfg["base_url"]).rstrip("/")
+        self.temperature = cfg["temperature"]
         self.timeout = timeout
         self._transport = transport or _urllib_transport
 
-    def chat(self, messages: List[Dict[str, str]], temperature: float = 0.2) -> str:
+    def chat(self, messages: List[Dict[str, str]]) -> str:
         payload = {
             "model": self.model,
             "messages": messages,
-            "temperature": temperature,
         }
+        if self.temperature is not None:
+            payload["temperature"] = self.temperature
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
@@ -78,7 +96,7 @@ class GrokClient:
             data = json.loads(raw)
             content = data["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
-            raise GrokError("unexpected response format from Grok API") from exc
+            raise LLMError("unexpected response format from LLM API") from exc
         if not content:
-            raise GrokError("Grok API returned an empty answer")
+            raise LLMError("LLM API returned an empty answer")
         return content

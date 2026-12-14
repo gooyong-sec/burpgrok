@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "burpgrok"
 version = "0.1.0"
-description = "Grok-assisted recon of Burp Suite HTTP traffic for authorized penetration tests"
+description = "LLM-assisted (Grok/OpenAI) recon of Burp Suite HTTP traffic for authorized penetration tests"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
@@ -16,7 +16,7 @@ classifiers = [
     "Topic :: Security",
     "Environment :: Console",
 ]
-keywords = ["burp", "burpsuite", "grok", "xai", "pentest", "security", "llm"]
+keywords = ["burp", "burpsuite", "grok", "xai", "openai", "pentest", "security", "llm"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
